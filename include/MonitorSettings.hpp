@@ -24,6 +24,8 @@ struct MonitorSettings {
     bool launchAtLogin = false;
     bool showMenuBarTemperature = true;
     TemperatureUnit unit = TemperatureUnit::Celsius;
+    // 程序坞图标默认关闭：应用以菜单栏常驻为主，关闭后仅在菜单栏活动，不在程序坞显示图标。
+    bool showDockIcon = false;
 };
 
 MonitorSettings loadMonitorSettings(NSUserDefaults* defaults);

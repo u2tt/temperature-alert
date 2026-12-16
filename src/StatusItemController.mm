@@ -14,6 +14,7 @@ using namespace temperature_alert;
     NSMenuItem* _toggleItem;
     NSMenuItem* _loginItem;
     NSMenuItem* _showTempItem;
+    NSMenuItem* _dockItem;
 }
 
 - (instancetype)initWithService:(TemperatureMonitorService*)service
@@ -85,6 +86,7 @@ using namespace temperature_alert;
     _toggleItem.enabled = settings.enabled || settings.sensor.has_value();
     _loginItem.state = settings.launchAtLogin ? NSControlStateValueOn : NSControlStateValueOff;
     _showTempItem.state = settings.showMenuBarTemperature ? NSControlStateValueOn : NSControlStateValueOff;
+    _dockItem.state = settings.showDockIcon ? NSControlStateValueOn : NSControlStateValueOff;
 }
 
 - (NSMenuItem*)menuItemWithTitle:(NSString*)title action:(SEL)action keyEquivalent:(NSString*)key {
@@ -114,6 +116,9 @@ using namespace temperature_alert;
 
     _showTempItem = [self menuItemWithTitle:@"菜单栏显示温度" action:@selector(toggleShowTemperatureClicked:) keyEquivalent:@""];
     [menu addItem:_showTempItem];
+
+    _dockItem = [self menuItemWithTitle:@"在程序坞显示图标" action:@selector(toggleDockClicked:) keyEquivalent:@""];
+    [menu addItem:_dockItem];
     [menu addItem:[NSMenuItem separatorItem]];
 
     [menu addItem:[self menuItemWithTitle:@"打开通知设置" action:@selector(openNotificationsClicked:) keyEquivalent:@""]];
@@ -150,6 +155,12 @@ using namespace temperature_alert;
     (void)sender;
     MonitorSettings next = _service.currentSettings;
     next.showMenuBarTemperature = !next.showMenuBarTemperature;
+    [_service applySettings:next];
+}
+- (void)toggleDockClicked:(id)sender {
+    (void)sender;
+    MonitorSettings next = _service.currentSettings;
+    next.showDockIcon = !next.showDockIcon;
     [_service applySettings:next];
 }
 - (void)openNotificationsClicked:(id)sender { (void)sender; if (_openNotifications) _openNotifications(); }

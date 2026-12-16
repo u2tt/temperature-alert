@@ -84,6 +84,7 @@ MonitorSettings loadMonitorSettings(NSUserDefaults* defaults) {
     if (recognized) {
         result.launchAtLogin = optionalBoolean(stored, @"launchAtLogin", false);
         result.showMenuBarTemperature = optionalBoolean(stored, @"showMenuBarTemperature", true);
+        result.showDockIcon = optionalBoolean(stored, @"showDockIcon", false);
         id unit = stored[@"unit"];
         if ([unit isKindOfClass:NSString.class] && [unit isEqualToString:@"fahrenheit"]) {
             result.unit = TemperatureUnit::Fahrenheit;
@@ -103,6 +104,7 @@ bool saveMonitorSettings(NSUserDefaults* defaults, const MonitorSettings& settin
                                      @"schemaVersion": @(currentSettingsSchemaVersion),
                                      @"launchAtLogin": @(static_cast<BOOL>(settings.launchAtLogin)),
                                      @"showMenuBarTemperature": @(static_cast<BOOL>(settings.showMenuBarTemperature)),
+                                     @"showDockIcon": @(static_cast<BOOL>(settings.showDockIcon)),
                                      @"unit": settings.unit == TemperatureUnit::Fahrenheit ? @"fahrenheit" : @"celsius"} mutableCopy];
     if (settings.sensor) {
         const auto name = sensorKeyText(*settings.sensor);

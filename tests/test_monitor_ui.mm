@@ -72,16 +72,27 @@ int testControls(NSUserDefaults* defaults, NSString* imagePath) {
     NSButton* showTempCheckbox = (NSButton*)findView(root, ^BOOL(NSView* view) {
         return [view isKindOfClass:NSButton.class] && [((NSButton*)view).title isEqualToString:@"菜单栏显示温度"];
     });
+    NSButton* dockCheckbox = (NSButton*)findView(root, ^BOOL(NSView* view) {
+        return [view isKindOfClass:NSButton.class] && [((NSButton*)view).title isEqualToString:@"在程序坞显示图标"];
+    });
     NSSegmentedControl* unitControl = (NSSegmentedControl*)findView(root, ^BOOL(NSView* view) {
         return [view isKindOfClass:NSSegmentedControl.class] && [view.accessibilityLabel isEqualToString:@"温度单位"];
     });
     if (!root || !window.isVisible || !sensor || !reading || !threshold || !checkbox || !apply ||
-        !loginCheckbox || !showTempCheckbox || !unitControl) {
+        !loginCheckbox || !showTempCheckbox || !dockCheckbox || !unitControl) {
         std::cerr << "Missing visible window/controls: " << bool(window.isVisible) << '/' << bool(sensor)
                   << bool(reading) << bool(threshold) << bool(checkbox) << bool(apply)
-                  << '/' << bool(loginCheckbox) << bool(showTempCheckbox) << bool(unitControl) << '\n';
+                  << '/' << bool(loginCheckbox) << bool(showTempCheckbox) << bool(dockCheckbox)
+                  << bool(unitControl) << '\n';
         return EXIT_FAILURE;
     }
+    // 默认不驻留程序坞：启动后激活策略应为 Accessory，且程序坞复选框默认未勾选。
+    if (app.activationPolicy != NSApplicationActivationPolicyAccessory || dockCheckbox.state == NSControlStateValueOn) {
+        std::cerr << "Dock icon should be hidden by default; policy=" << app.activationPolicy
+                  << ", checkbox=" << dockCheckbox.state << '\n';
+        return EXIT_FAILURE;
+    }
+    std::cout << "PASS: dock icon hidden by default (Accessory)\n";
     id<TemperatureMonitorAppProbe> probe = (id<TemperatureMonitorAppProbe>)delegate;
     if (![probe hasStatusItem]) {
         std::cerr << "Menu bar status item was not created\n";
@@ -155,6 +166,23 @@ int testControls(NSUserDefaults* defaults, NSString* imagePath) {
         return EXIT_FAILURE;
     }
     std::cout << "PASS: login-item toggle path preserves core settings\n";
+
+    // 程序坞图标开关：勾选并应用后策略变 Regular 且设置保存；再关回 Accessory。
+    [dockCheckbox performClick:nil];
+    [apply performClick:nil];
+    if (!loadMonitorSettings(defaults).showDockIcon ||
+        app.activationPolicy != NSApplicationActivationPolicyRegular) {
+        std::cerr << "Enabling dock icon did not take effect\n";
+        return EXIT_FAILURE;
+    }
+    [dockCheckbox performClick:nil];
+    [apply performClick:nil];
+    if (loadMonitorSettings(defaults).showDockIcon ||
+        app.activationPolicy != NSApplicationActivationPolicyAccessory) {
+        std::cerr << "Disabling dock icon did not take effect\n";
+        return EXIT_FAILURE;
+    }
+    std::cout << "PASS: dock icon toggle switches activation policy\n";
 
     if (imagePath) {
         [root layoutSubtreeIfNeeded];

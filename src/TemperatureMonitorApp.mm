@@ -58,6 +58,7 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
     NSButton* _enabled;
     NSButton* _loginItem;
     NSButton* _showMenuBarTemperature;
+    NSButton* _showDockIcon;
     NSButton* _scanButton;
     NSButton* _saveButton;
     NSNumberFormatter* _numberFormat;
@@ -65,6 +66,7 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
     BOOL _controlsDirty;
     BOOL _loginEdited;
     BOOL _showTempEdited;
+    BOOL _dockEdited;
     NSString* _feedbackOverride;
 }
 
@@ -216,12 +218,12 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
 - (void)makeWindow {
     if (_window) return;
     const auto settings = _service.currentSettings;
-    _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 580, 520)
+    _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 580, 555)
                                         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable
                                           backing:NSBackingStoreBuffered defer:NO];
     _window.title = @"高温提醒";
     _window.releasedWhenClosed = NO;
-    _window.minSize = NSMakeSize(520, 460);
+    _window.minSize = NSMakeSize(520, 490);
     [_window center];
 
     _reading = [NSTextField labelWithString:@"— °C"];
@@ -261,6 +263,8 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
     _loginItem.state = settings.launchAtLogin ? NSControlStateValueOn : NSControlStateValueOff;
     _showMenuBarTemperature = [NSButton checkboxWithTitle:@"菜单栏显示温度" target:self action:@selector(controlsChanged:)];
     _showMenuBarTemperature.state = settings.showMenuBarTemperature ? NSControlStateValueOn : NSControlStateValueOff;
+    _showDockIcon = [NSButton checkboxWithTitle:@"在程序坞显示图标" target:self action:@selector(controlsChanged:)];
+    _showDockIcon.state = settings.showDockIcon ? NSControlStateValueOn : NSControlStateValueOff;
     _saveButton = [NSButton buttonWithTitle:@"应用设置" target:self action:@selector(saveSettings:)];
     _saveButton.keyEquivalent = @"\r";
 
@@ -292,7 +296,7 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
     rule.boxType = NSBoxSeparator;
     NSStackView* content = [NSStackView stackViewWithViews:@[_reading, _monitorStatus, _lastUpdated, rule,
                                                             sensorRow, thresholdRow, _enabled, _loginItem,
-                                                            _showMenuBarTemperature, _saveButton,
+                                                            _showMenuBarTemperature, _showDockIcon, _saveButton,
                                                             behavior, accessRow, _feedback]];
     content.orientation = NSUserInterfaceLayoutOrientationVertical;
     content.alignment = NSLayoutAttributeLeading;
@@ -370,6 +374,9 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
     if (!_showTempEdited) {
         _showMenuBarTemperature.state = settings.showMenuBarTemperature ? NSControlStateValueOn : NSControlStateValueOff;
     }
+    if (!_dockEdited) {
+        _showDockIcon.state = settings.showDockIcon ? NSControlStateValueOn : NSControlStateValueOff;
+    }
     if (_controlsDirty) return;
     // 用户未在修改表单时，其余控件跟随服务状态（菜单栏开关、通知结果等）。
     _enabled.state = settings.enabled ? NSControlStateValueOn : NSControlStateValueOff;
@@ -413,6 +420,8 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
         _loginEdited = YES;
     } else if (sender == _showMenuBarTemperature) {
         _showTempEdited = YES;
+    } else if (sender == _showDockIcon) {
+        _dockEdited = YES;
     } else {
         _controlsDirty = YES;
     }
@@ -490,6 +499,7 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
     next.enabled = enabled;
     next.launchAtLogin = _loginItem.state == NSControlStateValueOn;
     next.showMenuBarTemperature = _showMenuBarTemperature.state == NSControlStateValueOn;
+    next.showDockIcon = _showDockIcon.state == NSControlStateValueOn;
     next.unit = unit;
     if (![_service applySettings:next]) {
         _controlsDirty = YES;
@@ -500,6 +510,7 @@ NSString* formatDisplayValue(double celsius, TemperatureUnit unit) {
     _controlsDirty = NO;
     _loginEdited = NO;
     _showTempEdited = NO;
+    _dockEdited = NO;
     _feedbackOverride = nil;
     [self refreshUI];
 }

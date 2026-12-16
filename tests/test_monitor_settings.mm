@@ -64,10 +64,11 @@ int main() {
         v2.enabled = true;
         v2.launchAtLogin = true;
         v2.showMenuBarTemperature = false;
+        v2.showDockIcon = true;
         v2.unit = TemperatureUnit::Fahrenheit;
         expect(saveMonitorSettings(prefs, v2), "save schema v2 settings");
         const auto roundTrip2 = loadMonitorSettings(prefs);
-        expect(roundTrip2.launchAtLogin && !roundTrip2.showMenuBarTemperature &&
+        expect(roundTrip2.launchAtLogin && !roundTrip2.showMenuBarTemperature && roundTrip2.showDockIcon &&
                    roundTrip2.unit == TemperatureUnit::Fahrenheit && roundTrip2.enabled &&
                    roundTrip2.sensor == cpu && roundTrip2.thresholdCelsius == 83.5,
                "schema v2 fields round-trip");
@@ -77,7 +78,7 @@ int main() {
                   forKey:settingsKey];
         const auto legacy = loadMonitorSettings(prefs);
         expect(legacy.enabled && legacy.sensor == cpu && legacy.thresholdCelsius == 88.0 &&
-                   !legacy.launchAtLogin && legacy.showMenuBarTemperature &&
+                   !legacy.launchAtLogin && legacy.showMenuBarTemperature && !legacy.showDockIcon &&
                    legacy.unit == TemperatureUnit::Celsius,
                "legacy v1 settings load with v2 defaults");
 

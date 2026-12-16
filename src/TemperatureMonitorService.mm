@@ -106,11 +106,24 @@ NSString* const hasLaunchedKey = @"TemperatureAlertHasLaunched";
 - (BOOL)firstLaunch { return _firstLaunch; }
 - (MonitorSettings)currentSettings { return _settings; }
 
+#pragma mark - 程序坞图标策略
+
+// 默认不驻留程序坞（Accessory）：仅菜单栏图标活动；开启设置后恢复为普通 Dock 应用。
+- (void)applyActivationPolicy {
+    const NSApplicationActivationPolicy desired = _settings.showDockIcon
+                                                      ? NSApplicationActivationPolicyRegular
+                                                      : NSApplicationActivationPolicyAccessory;
+    if (NSApp.activationPolicy != desired) {
+        [NSApp setActivationPolicy:desired];
+    }
+}
+
 #pragma mark - 生命周期
 
 - (void)start {
     if (_started) return;
     _started = YES;
+    [self applyActivationPolicy];
     [self synchronizeLoginItem];
     [self refreshNotificationAccess];
     [self scanSensors];
@@ -308,6 +321,7 @@ NSString* const hasLaunchedKey = @"TemperatureAlertHasLaunched";
         _currentReading.reset();
     }
     [self synchronizeLoginItem];
+    [self applyActivationPolicy];
     if (monitoringChanged && _settings.enabled && !wasEnabled) {
         // 首次启用等待授权弹窗结束，避免授权期间已高温而消耗本轮提醒。
         [self beginPermissionRequestIfNeeded];
