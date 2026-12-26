@@ -1,39 +1,48 @@
-# 高温提醒（独立 macOS App）
+<div align="center">
+  <h1>高温提醒</h1>
+  <p>原生 macOS 温度监控与高温通知</p>
+  <p><a href="https://github.com/u2tt/temperature-alert/releases/tag/v0.1.0">获取 v0.1.0</a> · <a href="https://github.com/u2tt/temperature-alert/blob/main/LICENSE">MIT License</a></p>
+  <p><strong>v0.1.0 首个公开版本</strong> · C++17 / Objective-C++ · macOS App</p>
+</div>
 
-完整的双模式温度监控工具：菜单栏常驻显示温度，主窗口查看详情与设置。每 3 秒读取你选定的一个 SMC 温度传感器；读数达到或超过设定阈值时发送一条系统通知，持续高温不重复，下降到「阈值 − 5 °C」或更低后下次升温才会再次提醒。
-
-本工具不依赖 Macs Fan Control，不需要管理员权限、不联网、不写入 SMC、不控制风扇。原方案文档里把功能接入第三方二进制的步骤未执行。
-
-## 界面截图
-
-**主窗口**
+## 界面预览
 
 ![高温提醒主窗口，显示当前温度、传感器选择、通知阈值和开机自启设置](docs/screenshots/dashboard.png)
 
-**菜单栏**
+<p align="center">主窗口：查看温度读数、选择传感器并调整提醒与启动选项。</p>
 
-![macOS 菜单栏中的温度计图标和 62° 读数](docs/screenshots/menu-bar.png)
+![macOS 菜单栏中的温度计图标和 62° 温度读数](docs/screenshots/menu-bar.png)
 
-## 使用
+<p align="center">菜单栏：常驻温度计图标，可选在图标旁显示当前温度。</p>
 
-1. 打开 `TemperatureAlert.app`。首次启动会显示主窗口；之后登录启动只在菜单栏显示，不自动弹窗口，点击菜单栏图标可打开主窗口。应用默认不在程序坞显示图标（仅菜单栏常驻），勾选主窗口或菜单栏菜单中的「在程序坞显示图标」即可恢复。登录启动不带可区分参数，本应用以「登录项已开启且系统刚启动不久」辅助判断，个别情况下（如开机后立即手动启动）可能需要从菜单栏打开窗口。
-2. 在主窗口「温度传感器」下拉框选择一个传感器。名称与 Macs Fan Control 一致、使用中文显示（例如「CPU 性能核心 1」「CPU 能效核心 1」「GPU 集群 1」「内存组 1」「触控板」「电源附近」），界面不显示原始 SMC 四字符键；只列出当前机型有明确名称且实际可读的传感器。
-3. 输入提醒阈值（10–150 °C），可用 °C/°F 分段切换显示单位（内部始终以 °C 保存），勾选「启用高温通知」，点「应用设置」。首次启用时按 macOS 提示允许通知。
-4. 可选：勾选「开机时自动启动」在登录时于菜单栏启动；「菜单栏显示温度」控制是否在菜单栏图标旁显示当前温度数字；「在程序坞显示图标」控制是否同时在程序坞显示图标（默认关闭）。
+## 项目简介
 
-### 菜单栏
+高温提醒是一个独立的 macOS 菜单栏应用。它读取你选定的一个 SMC 温度传感器，并在读数达到设定阈值时提交 macOS 系统通知。主窗口用于查看读数和修改设置；关闭窗口后，菜单栏监控仍会继续，退出应用才会停止。
 
-点击菜单栏温度计图标可：查看监控状态、打开主窗口、重新扫描传感器、启用/停止监控、切换开机自启、切换菜单栏温度显示、打开通知设置、查看关于、退出应用。关闭主窗口不会退出应用，监控继续运行；只有「退出高温提醒」才停止监控。macOS 睡眠后唤醒会自动重建传感器连接并立即恢复采样。
+### 功能
 
-### 通知与异常
+- 每 3 秒读取所选传感器；温度达到或超过阈值时提醒一次，降至「阈值 − 5 °C」或更低后重新布防。
+- 可切换 °C / °F 显示，阈值范围为 10–150 °C（50–302 °F）；内部以摄氏度保存。
+- 菜单栏可显示当前温度，并提供启停监控、重扫传感器、打开主窗口等操作。
+- 可设置登录时启动及是否在程序坞显示图标；首次手动启动会显示主窗口，作为登录项启动时不会自动弹出窗口。
+- 睡眠唤醒后重建 SMC 连接并恢复采样。通知提交失败且温度仍高于阈值时，至少间隔 30 秒重试。
 
-- 权限被拒绝时监控继续运行但提醒不会显示，界面与菜单栏菜单都提供「打开通知设置」入口；拒绝后不会反复弹窗。若首次授权时中途退出应用，下次启动会继续完成授权询问。
-- 传感器当前不可读取时不会改选其他传感器，也不会误触发；可重新扫描或手动换一个传感器。
-- 通知提交失败时，若选定传感器仍不低于阈值，至少间隔 30 秒重试；成功后本轮高温不再提交。
+## 隐私与权限
 
-## 构建与验证
+应用只读 SMC 温度数据，不写入 SMC、不控制风扇、不需要管理员权限，也不联网。应用设置保存在 macOS 用户偏好设置中；无需账号或 API key。首次启用通知时由 macOS 请求通知权限；若权限被拒绝，监控仍可运行，但系统提醒不会显示。
 
-需要 macOS 11 或更高版本、CMake 3.19 或更高版本与 Xcode Command Line Tools。在仓库根目录运行：
+## 安装与使用
+
+1. 前往 [Releases](https://github.com/u2tt/temperature-alert/releases/tag/v0.1.0)，下载 `TemperatureAlert-macOS.zip`，解压后将 `TemperatureAlert.app` 放入「应用程序」文件夹并打开。
+2. 在主窗口选择一个传感器。列表只包含当前机型有名称映射且实际可读的传感器；不同机型可见项目可能不同。
+3. 设置提醒阈值，勾选「启用高温通知」并点「应用设置」。首次启用时按 macOS 提示授权。
+4. 可按需开启登录启动、菜单栏温度显示或程序坞图标。点击菜单栏温度计图标可查看监控状态和常用操作。
+
+传感器暂时不可读时，应用不会自动改选其他传感器，也不会据此触发提醒；可重扫或手动选择其他可读项目。当前发行包为 ad-hoc 本地签名，适合本机使用；仓库未提供 Developer ID 签名与公证流程。
+
+## 从源码构建
+
+需要 macOS、CMake 3.19 或更高版本及 Xcode Command Line Tools。项目部署目标设为 macOS 11.0；下面的配置请求构建 arm64 与 x86_64 两种架构：
 
 ```bash
 cmake -S . -B build/temperature-alert -DBUILD_TESTING=ON '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
@@ -41,25 +50,23 @@ cmake --build build/temperature-alert --parallel 6
 ctest --test-dir build/temperature-alert --output-on-failure
 ```
 
-应用位于 `build/temperature-alert/TemperatureAlert.app`（Universal：arm64 + x86_64，ad-hoc 本地签名，含应用图标）。`ctest` 运行 4 项无头测试：阈值状态机、传感器命名与解码、通知策略、设置 schema v2 与旧配置兼容（含字段级挽救）。界面冒烟测试不注册到 `ctest`（需要图形登录会话），按下面命令手动运行：它在真实 SMC 上验证主窗口控件、中文传感器名、菜单栏状态项温度与显隐开关、登录项开关路径、°C/°F 换算。
-
-手动运行界面冒烟测试（需要图形会话与真实传感器）：
+应用生成于 `build/temperature-alert/TemperatureAlert.app`。`ctest` 包含 4 项测试；界面冒烟测试需要图形登录会话和真实温度传感器，不由 `ctest` 自动运行：
 
 ```bash
 build/temperature-alert/test_monitor_ui.app/Contents/MacOS/test_monitor_ui
 ```
 
-只读诊断探针：
+可用只读探针查看当前机器发现的传感器；需要读取时，请从 `--list` 结果中选择键值。某个传感器键不保证存在于其他机型：
 
 ```bash
 build/temperature-alert/smc-temperature-probe --list
-build/temperature-alert/smc-temperature-probe --read Tp01
+build/temperature-alert/smc-temperature-probe --read <传感器键>
 ```
 
-`Tp01` 是当前测试机可读示例键，不保证其他机型存在。
+## 使用边界与验证范围
 
-## 验证范围与发行说明
+睡眠期间系统不会继续采样，唤醒后才恢复监控；不可读或高于 150 °C 的读数会被视为无效，不会触发通知。此工具是温度监控提醒，不是硬件过热保护，不能替代设备自身的安全机制。
 
-已在 Apple Silicon（MacBookPro18,1）上以原生 arm64 验证真实读数、菜单栏、主窗口、登录项注册/注销与两种架构切片的自动化测试（x86_64 通过 Rosetta）。未在实体 Intel 或 macOS 11 上运行；macOS 11–12 的开机自启回退实现未在旧系统实测。当前包为 ad-hoc 签名，适合本机使用；公开分发还需 Developer ID 签名、公证与 stapling，本仓库未包含这些凭据与步骤。
+已在 Apple Silicon 上验证真实读数、菜单栏与主窗口。项目构建配置包含 arm64 与 x86_64，但未在实体 Intel Mac 或 macOS 11 真机验证；macOS 11–12 的登录启动回退也未在旧系统实测。
 
-手动确认系统横幅：选中有读数的传感器，把阈值临时设在当前温度以下，允许通知并应用设置，应收到一条提醒；确认后改回所需阈值。
+本项目采用 [MIT License](https://github.com/u2tt/temperature-alert/blob/main/LICENSE)。
