@@ -3,8 +3,14 @@
   <p><sub>高温提醒 macOS 应用图标</sub></p>
   <h1>高温提醒</h1>
   <p>原生 macOS 温度监控与高温通知</p>
-  <p><a href="https://github.com/u2tt/temperature-alert/releases/tag/v0.1.0">获取 v0.1.0</a> · <a href="https://github.com/u2tt/temperature-alert/blob/main/LICENSE">MIT License</a></p>
-  <p><strong>v0.1.0 首个公开版本</strong> · C++17 / Objective-C++ · macOS App</p>
+  <p>
+    <a href="https://github.com/u2tt/temperature-alert/releases/latest"><img src="https://img.shields.io/github/v/release/u2tt/temperature-alert?display_name=tag&amp;style=flat-square" alt="最新 Release"></a>
+    <a href="https://github.com/u2tt/temperature-alert/blob/main/LICENSE"><img src="https://img.shields.io/github/license/u2tt/temperature-alert?style=flat-square" alt="MIT License"></a>
+    <a href="https://github.com/u2tt/temperature-alert/stargazers"><img src="https://img.shields.io/github/stars/u2tt/temperature-alert?style=flat-square" alt="GitHub Stars"></a>
+    <a href="https://github.com/u2tt/temperature-alert/blob/main/CMakeLists.txt"><img src="https://img.shields.io/badge/target-macOS%2011%2B-000000?logo=apple&amp;logoColor=white&amp;style=flat-square" alt="macOS 11+ 部署目标"></a>
+    <a href="https://github.com/u2tt/temperature-alert/blob/main/CMakeLists.txt"><img src="https://img.shields.io/badge/language-C%2B%2B17%20%2B%20Objective--C%2B%2B-C%2B%2B-00599C?logo=c%2B%2B&amp;logoColor=white&amp;style=flat-square" alt="C++17 与 Objective-C++"></a>
+    <a href="https://github.com/u2tt/temperature-alert/blob/main/CMakeLists.txt"><img src="https://img.shields.io/badge/build-CMake%203.19%2B-064F8C?logo=cmake&amp;logoColor=white&amp;style=flat-square" alt="CMake 3.19+"></a>
+  </p>
 </div>
 
 ## 界面预览
