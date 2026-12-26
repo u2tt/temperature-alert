@@ -1,4 +1,6 @@
 <div align="center">
+  <img src="docs/readme-assets/temperature-alert-app-icon.png" alt="高温提醒 macOS 应用图标" width="128">
+  <p><sub>高温提醒 macOS 应用图标</sub></p>
   <h1>高温提醒</h1>
   <p>原生 macOS 温度监控与高温通知</p>
   <p><a href="https://github.com/u2tt/temperature-alert/releases/tag/v0.1.0">获取 v0.1.0</a> · <a href="https://github.com/u2tt/temperature-alert/blob/main/LICENSE">MIT License</a></p>
