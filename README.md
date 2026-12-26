@@ -8,7 +8,7 @@
     <a href="https://github.com/u2tt/temperature-alert/blob/main/LICENSE"><img src="https://img.shields.io/github/license/u2tt/temperature-alert?style=flat-square" alt="MIT License"></a>
     <a href="https://github.com/u2tt/temperature-alert/stargazers"><img src="https://img.shields.io/github/stars/u2tt/temperature-alert?style=flat-square" alt="GitHub Stars"></a>
     <a href="https://github.com/u2tt/temperature-alert/blob/main/CMakeLists.txt"><img src="https://img.shields.io/badge/target-macOS%2011%2B-000000?logo=apple&amp;logoColor=white&amp;style=flat-square" alt="macOS 11+ 部署目标"></a>
-    <a href="https://github.com/u2tt/temperature-alert/blob/main/CMakeLists.txt"><img src="https://img.shields.io/badge/language-C%2B%2B17%20%2B%20Objective--C%2B%2B-C%2B%2B-00599C?logo=c%2B%2B&amp;logoColor=white&amp;style=flat-square" alt="C++17 与 Objective-C++"></a>
+    <a href="https://github.com/u2tt/temperature-alert/blob/main/CMakeLists.txt"><img src="https://img.shields.io/badge/language-C%2B%2B17%20%2B%20Objective--C%2B%2B-00599C?logo=cplusplus&amp;logoColor=white&amp;style=flat-square" alt="C++17 与 Objective-C++"></a>
     <a href="https://github.com/u2tt/temperature-alert/blob/main/CMakeLists.txt"><img src="https://img.shields.io/badge/build-CMake%203.19%2B-064F8C?logo=cmake&amp;logoColor=white&amp;style=flat-square" alt="CMake 3.19+"></a>
   </p>
 </div>
